@@ -53,32 +53,47 @@ fun Plan(model: KitchenModel, wide: Boolean, selected: TodoItem?, open: (String)
     val done = model.tasks.count { it.isCompleted }
     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(colors = CardDefaults.cardColors(containerColor = Cream)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.toast), null, Modifier.size(84.dp))
-                    Column(Modifier.padding(start = 12.dp)) {
-                        Text("Брускетта", style = CookType.headlineLarge, color = Basil)
-                        Text("10 мин  ·  Порций: ${model.portions}")
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Card(shape = CookShapes.large, colors = CardDefaults.cardColors(containerColor = Basil)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("РЕЦЕПТ ДНЯ", color = Cream, letterSpacing = 2.sp, fontSize = 11.sp)
+                        Text("Брускетта", style = CookType.headlineLarge, color = Color.White, fontSize = 27.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Text("10 мин  ·  Порций: ${model.portions}", color = Cream, style = CookType.bodyMedium)
                     }
+                    Image(painterResource(R.drawable.toast), null, Modifier.size(100.dp))
                 }
             }
-            Text("Куплено $done из ${model.tasks.size}", color = Tomato)
-            LinearProgressIndicator(progress = { done.toFloat() / model.tasks.size }, modifier = Modifier.fillMaxWidth())
-            model.tasks.forEach { task ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(task.isCompleted, { model.mark(task.id) }, Modifier.testTag("check${task.id}"))
-                        Column(Modifier.weight(1f).clickable { open("Details/${task.id}") }.padding(8.dp)) {
-                            Text(task.title, style = CookType.titleLarge)
-                            Text("${task.grams * model.portions} г", style = CookType.bodyMedium, color = Palette.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Покупки", style = CookType.titleLarge, modifier = Modifier.weight(1f))
+                Text("Куплено $done из ${model.tasks.size}", color = Tomato, style = CookType.labelLarge)
+            }
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                model.tasks.forEach { task ->
+                    val tint = if (task.isCompleted) Color(0xFFE0EFDE) else Color.White
+                    Row(Modifier.fillMaxWidth().background(tint).padding(6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(task.isCompleted, { model.mark(task.id) }, Modifier.testTag("check${task.id}"),
+                            colors = CheckboxDefaults.colors(checkedColor = Basil))
+                        Row(Modifier.weight(1f).clickable { open("Details/${task.id}") }.padding(vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(task.title, style = CookType.bodyLarge, modifier = Modifier.weight(1f))
+                            Text("${task.grams * model.portions} г", color = Basil, style = CookType.labelLarge)
+                            Text("   ›  ", color = Tomato, fontSize = 22.sp)
                         }
-                        Text("›  ", color = Tomato, fontSize = 26.sp)
                     }
+                    if (task != model.tasks.last()) HorizontalDivider(color = Cream)
                 }
+                LinearProgressIndicator(progress = { done.toFloat() / model.tasks.size },
+                    modifier = Modifier.fillMaxWidth(), color = Basil, trackColor = Cream)
             }
-            Button({ open("Counter") }, Modifier.fillMaxWidth().height(52.dp)) { Text("Изменить порции") }
-            OutlinedButton({ open("Catalog") }, Modifier.fillMaxWidth().height(52.dp)) { Text("Книга рецептов") }
+            Button({ open("Counter") }, Modifier.fillMaxWidth().height(52.dp), shape = CookShapes.medium) {
+                Text("Изменить порции")
+            }
+            OutlinedButton({ open("Catalog") }, Modifier.fillMaxWidth().height(52.dp), shape = CookShapes.medium) {
+                Text("Книга рецептов")
+            }
         }
         if (wide) Box(Modifier.weight(1f)) { Instruction(selected ?: model.tasks.first(), model.portions) }
     }
@@ -87,33 +102,55 @@ fun Plan(model: KitchenModel, wide: Boolean, selected: TodoItem?, open: (String)
 @Composable
 fun Instruction(task: TodoItem, portions: Int) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Продукт ${task.id} из 3", color = Tomato)
-        Text(task.title, style = CookType.headlineLarge)
-        Text("${task.grams * portions} г  ·  Порций: $portions", color = Tomato)
-        Card { Text(task.detail, Modifier.padding(22.dp), style = CookType.bodyLarge) }
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Card(shape = CookShapes.large, colors = CardDefaults.cardColors(containerColor = Cream)) {
+            Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                Text("Продукт ${task.id} из 3", color = Tomato, style = CookType.labelLarge)
+                Text(task.title, style = CookType.headlineLarge, color = Basil)
+                Spacer(Modifier.height(8.dp))
+                Text("${task.grams * portions} г  ·  Порций: $portions", style = CookType.bodyLarge)
+            }
+        }
+        Text("Как подготовить", style = CookType.titleLarge)
+        Text(task.detail, style = CookType.bodyLarge)
+        HorizontalDivider(color = Cream)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.toast), null, Modifier.size(72.dp))
+            Column(Modifier.padding(start = 16.dp)) {
+                Text("Брускетта", style = CookType.titleLarge, color = Basil)
+                Text("Закуска  ·  10 минут", style = CookType.bodyMedium)
+            }
+        }
     }
 }
 
 @Composable
 fun Counter(model: KitchenModel) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Сколько порций?", style = CookType.headlineLarge)
-        Text(model.portions.toString(), color = Tomato,
-            style = CookType.headlineLarge.copy(fontSize = 76.sp, lineHeight = 95.sp))
-        Card(Modifier.fillMaxWidth()) {
-            model.tasks.forEach { item ->
-                Row(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(item.title, Modifier.weight(1f))
-                    Text("${item.grams * model.portions} г", color = Basil)
+        Card(shape = CookShapes.large, colors = CardDefaults.cardColors(containerColor = Basil)) {
+            Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(model.portions.toString(), color = Color.White,
+                    style = CookType.headlineLarge.copy(fontSize = 64.sp, lineHeight = 75.sp))
+                Column(Modifier.padding(start = 24.dp)) {
+                    Text("Брускетта", style = CookType.titleLarge, color = Color.White)
+                    Text("Всего ${model.tasks.sumOf { it.grams } * model.portions} г", color = Cream)
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Text("Ингредиенты", style = CookType.titleLarge)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            model.tasks.forEach { item ->
+                Row(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(item.title, Modifier.weight(1f))
+                    Text("${item.grams * model.portions} г", color = Basil, style = CookType.labelLarge)
+                }
+            }
+        }
         Button({ model.count(model.portions + 1) }, Modifier.fillMaxWidth().height(52.dp),
-            enabled = model.portions < 12) { Text("Добавить порцию") }
-        TextButton({ model.count(model.portions - 1) }, enabled = model.portions > 1) {
+            enabled = model.portions < 12, shape = CookShapes.medium) { Text("Добавить порцию") }
+        TextButton({ model.count(model.portions - 1) }, Modifier.fillMaxWidth(), enabled = model.portions > 1) {
             Text("Убрать порцию")
         }
     }
