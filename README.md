@@ -16,7 +16,16 @@
 ./gradlew connectedDebugAndroidTest
 ```
 
-[GitHub Actions](../../actions) собирает APK, запускает проверки на Android 14 и сохраняет APK, снимки экрана, журнал CookLifecycle и протоколы в архив CookBook-results.
+## Проверка на эмуляторе
+
+Для автоматической проверки нужен запущенный тестовый эмулятор Android 14 с доступом через adb. После сборки выполните команды ниже. Сценарий меняет разрешение, плотность и ориентацию экрана, поэтому используйте отдельное виртуальное устройство.
+
+```sh
+./gradlew assembleDebug assembleDebugAndroidTest
+bash capture.sh
+```
+
+Сценарий сохраняет снимки экрана, журнал CookLifecycle и протоколы проверок в каталоге results. Для модульных тестов отчёт JUnit находится в app/build/test-results/testDebugUnitTest.
 
 ## Структура
 
